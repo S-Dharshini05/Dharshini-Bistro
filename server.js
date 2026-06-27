@@ -10,11 +10,11 @@ const app = express();
 ========================= */
 
 const db = mysql.createConnection({
-    host: "gateway01.ap-southeast-1.prod.aws.tidbcloud.com",
-    user: "YOUR_USERNAME",
-    password: "YOUR_PASSWORD",
-    database: "bistro",
-    port: 4000,
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    port: process.env.DB_PORT,
     ssl: {}
 });
 
