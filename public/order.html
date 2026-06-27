@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order - Dharshini's Bistro</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav>
+    <h1>Dharshini's Bistro</h1>
+
+    <ul>
+        <li><a href="index.html">Menu</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li><a href="order.html">Order</a></li>
+        <li><a href="history.html">History</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+        <li><a href="admin.html">Admin</a></li>
+    </ul>
+</nav>
+
+<section class="order-section">
+
+    <h2>Your Cart</h2>
+
+    <div class="order-card">
+
+        <div id="cartContainer"></div>
+
+        <hr style="margin:20px 0;">
+
+        <div class="total">
+            <span>Total</span>
+            <span id="grandTotal">₹0</span>
+        </div>
+
+        <button
+            class="feedback-btn"
+            style="margin-top:20px;"
+            onclick="placeOrder()">
+
+            Place Order
+
+        </button>
+
+    </div>
+
+</section>
+
+<script>
+
+const cart =
+JSON.parse(localStorage.getItem("cart")) || [];
+
+const container =
+document.getElementById("cartContainer");
+
+let html = "";
+let total = 0;
+
+if(cart.length === 0){
+
+    html = "<p>No items in cart.</p>";
+
+}
+else{
+
+    cart.forEach(item => {
+
+        html += `
+            <div class="order-item"
+                 style="
+                 display:flex;
+                 justify-content:space-between;
+                 margin:15px 0;">
+
+                <span>${item.name}</span>
+                <span>₹${item.price}</span>
+
+            </div>
+        `;
+
+        total += Number(item.price);
+
+    });
+
+}
+
+container.innerHTML = html;
+
+document.getElementById("grandTotal")
+.innerText = "₹" + total;
+
+function placeOrder(){
+
+    if(cart.length === 0){
+
+        alert("Cart is empty");
+        return;
+
+    }
+
+    const items =
+    cart.map(item => item.name);
+
+    fetch("/api/order", {
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+
+            items:items,
+            total:total
+
+        })
+
+    })
+
+    .then(res => res.json())
+
+    .then(data => {
+
+        if(data.success){
+
+            alert("Order placed successfully!");
+
+            localStorage.removeItem("cart");
+
+            window.location.reload();
+
+        }
+
+        else{
+
+            alert("Failed to save order");
+
+        }
+
+    })
+
+    .catch(err => {
+
+        console.log(err);
+
+        alert("Server error");
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>

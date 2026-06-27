@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feedback - Dharshini's Bistro</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav>
+    <h1>Dharshini's Bistro</h1>
+
+    <ul>
+        <li><a href="index.html">Menu</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li><a href="order.html">Order</a></li>
+        <li><a href="history.html">History</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+        <li><a href="admin.html">Admin</a></li>
+    </ul>
+</nav>
+
+<section class="feedback-section">
+
+    <h2>Customer Feedback</h2>
+
+    <div class="feedback-card">
+
+        <input
+            type="text"
+            id="name"
+            placeholder="Your Name"
+        >
+
+        <select id="rating">
+            <option>⭐⭐⭐⭐⭐ Excellent</option>
+            <option>⭐⭐⭐⭐ Very Good</option>
+            <option>⭐⭐⭐ Good</option>
+            <option>⭐⭐ Fair</option>
+            <option>⭐ Poor</option>
+        </select>
+
+        <textarea
+            id="message"
+            rows="5"
+            placeholder="Share your experience..."
+        ></textarea>
+
+        <button
+            class="feedback-btn"
+            onclick="submitFeedback()"
+        >
+            Submit Review
+        </button>
+
+    </div>
+
+</section>
+
+<section class="reviews-section">
+
+    <h2>Recent Reviews</h2>
+
+    <div id="reviewsContainer">
+
+        <p>Loading reviews...</p>
+
+    </div>
+
+</section>
+
+<script>
+
+function loadReviews(){
+
+    fetch("/api/feedback")
+
+    .then(res => res.json())
+
+    .then(data => {
+
+        const container =
+        document.getElementById("reviewsContainer");
+
+        let html = "";
+
+        if(data.length === 0){
+
+            html =
+            "<p>No reviews yet.</p>";
+
+        }else{
+
+            data.forEach(review => {
+
+                html += `
+
+                <div class="review-card">
+
+                    <h3>
+                        ${review.rating}
+                        ${review.name}
+                    </h3>
+
+                    <p>
+                        ${review.message}
+                    </p>
+
+                </div>
+
+                `;
+
+            });
+
+        }
+
+        container.innerHTML = html;
+
+    })
+
+    .catch(err => {
+
+        console.log(err);
+
+    });
+
+}
+
+function submitFeedback(){
+
+    const name =
+    document.getElementById("name").value;
+
+    const rating =
+    document.getElementById("rating").value;
+
+    const message =
+    document.getElementById("message").value;
+
+    fetch("/api/feedback", {
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body: JSON.stringify({
+            name,
+            rating,
+            message
+        })
+
+    })
+
+    .then(res => res.json())
+
+    .then(data => {
+
+        if(data.success){
+
+            alert("Feedback submitted successfully!");
+
+            document.getElementById("name").value = "";
+            document.getElementById("message").value = "";
+
+            loadReviews();
+
+        }else{
+
+            alert("Error: " + data.error);
+
+        }
+
+    })
+
+    .catch(err => {
+
+        console.log(err);
+
+    });
+
+}
+
+loadReviews();
+
+</script>
+
+</body>
+</html>

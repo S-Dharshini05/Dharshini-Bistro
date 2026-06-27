@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order History</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav>
+    <h1>Dharshini's Bistro</h1>
+
+    <ul>
+        <li><a href="index.html">Menu</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li><a href="order.html">Order</a></li>
+        <li><a href="history.html">History</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+        <li><a href="admin.html">Admin</a></li>
+    </ul>
+</nav>
+
+<section class="order-section">
+
+    <h2>Order History</h2>
+
+    <div class="order-card">
+
+        <div id="historyContainer">
+            Loading...
+        </div>
+
+    </div>
+
+</section>
+
+<script>
+
+fetch("/api/orders")
+.then(res => res.json())
+.then(data => {
+
+    const container =
+    document.getElementById("historyContainer");
+
+    let html = "";
+
+    if(data.length === 0){
+
+        html = "<p>No orders found.</p>";
+
+    }else{
+
+        data.forEach(order => {
+
+            const items =
+            JSON.parse(order.items);
+
+            html += `
+
+            <div style="
+                border-bottom:1px solid #333;
+                padding:15px 0;
+            ">
+
+                <h3 style="
+                    color:#d4af37;
+                    margin-bottom:10px;
+                ">
+                    Order #${order.id}
+                </h3>
+
+                <p>
+                    ${items.join(", ")}
+                </p>
+
+                <p>
+                    Total: ₹${order.total}
+                </p>
+
+                <p style="color:gray;">
+                    ${new Date(order.created_at)
+                        .toLocaleString()}
+                </p>
+
+            </div>
+
+            `;
+
+        });
+
+    }
+
+    container.innerHTML = html;
+
+});
+
+</script>
+
+</body>
+</html>

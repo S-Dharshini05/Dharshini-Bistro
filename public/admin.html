@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav>
+    <h1>Dharshini's Bistro</h1>
+
+    <ul>
+        <li><a href="index.html">Menu</a></li>
+        <li><a href="profile.html">Profile</a></li>
+        <li><a href="order.html">Order</a></li>
+        <li><a href="history.html">History</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+        <li><a href="admin.html">Admin</a></li>
+    </ul>
+</nav>
+
+<section style="padding:40px;">
+
+    <h2 style="text-align:center;color:#d4af37;margin-bottom:30px;">
+        Admin Dashboard
+    </h2>
+
+    <div id="dashboard"></div>
+
+</section>
+
+<script>
+
+fetch("/api/orders")
+.then(res => res.json())
+.then(data => {
+
+    let revenue = 0;
+
+    data.forEach(order => {
+        revenue += Number(order.total);
+    });
+
+    document.getElementById("dashboard").innerHTML = `
+
+        <div class="project-card">
+            <h3>Total Orders</h3>
+            <p>${data.length}</p>
+        </div>
+
+        <div class="project-card">
+            <h3>Total Revenue</h3>
+            <p>₹${revenue}</p>
+        </div>
+
+    `;
+
+});
+
+</script>
+
+</body>
+</html>
